@@ -1,4 +1,4 @@
-const MY_REPORTS_API_URL = 'http://localhost:5000/api/items';
+const MY_REPORTS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/items';
 
 let editingReportId = null;
 let lastFocusedElement = null;

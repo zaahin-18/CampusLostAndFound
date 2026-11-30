@@ -1,5 +1,5 @@
-const ITEM_DETAILS_API_URL = 'http://localhost:5000/api/items';
-const CLAIMS_API_URL = 'http://localhost:5000/api/claims';
+const ITEM_DETAILS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/items';
+const CLAIMS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/claims';
 
 let currentItemId = null;
 

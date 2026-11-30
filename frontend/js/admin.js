@@ -1,6 +1,6 @@
-const ADMIN_API_URL = 'http://localhost:5000/api/admin';
-const ITEMS_API_URL = 'http://localhost:5000/api/items';
-const CLAIMS_API_URL = 'http://localhost:5000/api/claims';
+const ADMIN_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/admin';
+const ITEMS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/items';
+const CLAIMS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/claims';
 const ADMIN_PAGE_SIZE = 10;
 
 const pageNumbers = { items: 1, claims: 1, users: 1 };

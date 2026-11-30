@@ -4,7 +4,7 @@
  */
 
 // Configuration
-const AUTH_API_BASE_URL = 'http://localhost:5000/api/auth';
+const AUTH_API_BASE_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/auth';
 
 /**
  * Get the stored JWT token from localStorage

@@ -1,4 +1,4 @@
-const ITEMS_API_URL = 'http://localhost:5000/api/items';
+const ITEMS_API_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/items';
 
 function showReportMessage(message, type) {
   const messageContainer = document.getElementById('report-message');

@@ -1,4 +1,4 @@
-const CLAIMS_API_BASE_URL = 'http://localhost:5000/api/claims';
+const CLAIMS_API_BASE_URL = 'https://campus-lost-and-found-api-s6iu.onrender.com/api/claims';
 const CLAIM_STATUS_LABELS = {
   pending: 'Pending',
   approved: 'Approved',
