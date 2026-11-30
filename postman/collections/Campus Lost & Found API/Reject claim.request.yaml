@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/claims/{{claimIdReject}}/reject"
+method: PATCH
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('reporter rejects claim with HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('returns the rejected claim document', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('claimIdReject')); pm.expect(body.status).to.eql('rejected'); });
+    language: text/javascript
+order: 14000

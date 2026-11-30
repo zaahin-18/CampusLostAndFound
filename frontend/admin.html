@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-brand">🎓 Campus Lost &amp; Found</a>
+      <ul class="navbar-nav" id="navbar-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/report.html">Report Item</a></li>
+        <li id="claims-link" hidden><a href="/claims.html">My Claims</a></li>
+        <li id="my-reports-link" hidden><a href="/my-reports.html">My Reports</a></li>
+        <li id="admin-link" hidden><a href="/admin.html">Admin Dashboard</a></li>
+        <li id="login-link"><a href="/login.html" class="btn-login">Login</a></li>
+        <li id="register-link"><a href="/register.html" class="btn-login">Register</a></li>
+        <li id="logout-link"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="admin-page" class="main-container admin-page">
+    <header class="admin-header">
+      <h1 class="card-title">Admin Dashboard</h1>
+      <p class="card-text">Monitor and manage the Campus Lost &amp; Found portal.</p>
+    </header>
+
+    <nav class="admin-section-nav" aria-label="Dashboard sections">
+      <a href="#overview">Overview</a>
+      <a href="#item-management">Items</a>
+      <a href="#claim-management">Claims</a>
+      <a href="#user-management">Users</a>
+    </nav>
+
+    <section id="overview" class="card admin-section" aria-labelledby="overview-heading">
+      <h2 id="overview-heading" class="card-title">Overview</h2>
+      <p id="stats-message" class="admin-section-message" aria-live="polite"></p>
+      <div id="stats-grid" class="admin-stats-grid" aria-busy="true">
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Total users</span>
+          <strong id="stat-total-users" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Total items</span>
+          <strong id="stat-total-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Lost items</span>
+          <strong id="stat-lost-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Found items</span>
+          <strong id="stat-found-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Open items</span>
+          <strong id="stat-open-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Claimed items</span>
+          <strong id="stat-claimed-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Resolved items</span>
+          <strong id="stat-resolved-items" class="admin-stat-value">Loading...</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-label">Pending claims</span>
+          <strong id="stat-pending-claims" class="admin-stat-value">Loading...</strong>
+        </article>
+      </div>
+    </section>
+
+    <section id="item-management" class="card admin-section" aria-labelledby="items-heading">
+      <h2 id="items-heading" class="card-title">Item Management</h2>
+      <p id="items-message" class="admin-section-message" aria-live="polite"></p>
+      <form id="items-filter-form" class="admin-filters">
+        <div class="form-group">
+          <label for="item-search" class="form-label">Search</label>
+          <input id="item-search" name="search" class="form-control" type="search" placeholder="Title, description or location">
+        </div>
+        <div class="form-group">
+          <label for="item-type-filter" class="form-label">Type</label>
+          <select id="item-type-filter" name="type" class="form-control">
+            <option value="">All types</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="item-category-filter" class="form-label">Category</label>
+          <select id="item-category-filter" name="category" class="form-control">
+            <option value="">All categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="documents">Documents</option>
+            <option value="books">Books</option>
+            <option value="keys">Keys</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="item-status-filter" class="form-label">Status</label>
+          <select id="item-status-filter" name="status" class="form-control">
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="claimed">Claimed</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="admin-filter-actions">
+          <button type="submit" class="btn btn-primary">Apply</button>
+          <button type="reset" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Type</th>
+              <th scope="col">Category</th>
+              <th scope="col">Reporter</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="items-table-body">
+            <tr><td colspan="7">Loading items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-pagination">
+        <button type="button" class="btn btn-secondary" data-page-list="items" data-page-direction="-1" disabled>Previous</button>
+        <span id="items-page-info" aria-live="polite">Loading page...</span>
+        <button type="button" class="btn btn-secondary" data-page-list="items" data-page-direction="1" disabled>Next</button>
+      </div>
+    </section>
+
+    <section id="claim-management" class="card admin-section" aria-labelledby="claims-heading">
+      <h2 id="claims-heading" class="card-title">Claim Management</h2>
+      <p id="claims-message" class="admin-section-message" aria-live="polite"></p>
+      <form id="claims-filter-form" class="admin-filters admin-filters-single">
+        <div class="form-group">
+          <label for="claim-status-filter" class="form-label">Claim status</label>
+          <select id="claim-status-filter" name="status" class="form-control">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="item_claimed">Item claimed</option>
+            <option value="item_resolved">Item resolved</option>
+          </select>
+        </div>
+        <div class="admin-filter-actions">
+          <button type="submit" class="btn btn-primary">Apply</button>
+          <button type="reset" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Claimant</th>
+              <th scope="col">Message</th>
+              <th scope="col">Status</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="claims-table-body">
+            <tr><td colspan="6">Loading claims...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-pagination">
+        <button type="button" class="btn btn-secondary" data-page-list="claims" data-page-direction="-1" disabled>Previous</button>
+        <span id="claims-page-info" aria-live="polite">Loading page...</span>
+        <button type="button" class="btn btn-secondary" data-page-list="claims" data-page-direction="1" disabled>Next</button>
+      </div>
+    </section>
+
+    <section id="user-management" class="card admin-section" aria-labelledby="users-heading">
+      <h2 id="users-heading" class="card-title">User Management</h2>
+      <p id="users-message" class="admin-section-message" aria-live="polite"></p>
+      <form id="users-filter-form" class="admin-filters admin-filters-single">
+        <div class="form-group">
+          <label for="user-search" class="form-label">Search users</label>
+          <input id="user-search" name="search" class="form-control" type="search" placeholder="Name or email">
+        </div>
+        <div class="admin-filter-actions">
+          <button type="submit" class="btn btn-primary">Apply</button>
+          <button type="reset" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Registered</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <tr><td colspan="4">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-pagination">
+        <button type="button" class="btn btn-secondary" data-page-list="users" data-page-direction="-1" disabled>Previous</button>
+        <span id="users-page-info" aria-live="polite">Loading page...</span>
+        <button type="button" class="btn btn-secondary" data-page-list="users" data-page-direction="1" disabled>Next</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Campus Lost &amp; Found. Help students find their lost items.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+
+</html>

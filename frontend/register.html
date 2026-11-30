@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Campus Lost & Found</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-brand">🎓 Campus Lost & Found</a>
+      <ul class="navbar-nav">
+        <li><a href="/">Home</a></li>
+        <li id="login-link"><a href="/login.html" class="btn-login">Login</a></li>
+        <li id="register-link"><a href="/register.html" class="btn-login">Register</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <div class="card" style="max-width: 450px; margin: 2rem auto;">
+      <h1 class="card-title">Create Account</h1>
+      <p class="card-text" style="margin-bottom: 1.5rem;">Join us! Register to report lost and found items.</p>
+      
+      <form id="register-form">
+        <div class="form-group">
+          <label for="register-name" class="form-label">Full Name</label>
+          <input 
+            type="text" 
+            id="register-name" 
+            name="name" 
+            class="form-control" 
+            placeholder="John Doe"
+            required
+            autocomplete="name"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="register-email" class="form-label">Email Address</label>
+          <input 
+            type="email" 
+            id="register-email" 
+            name="email" 
+            class="form-control" 
+            placeholder="student@university.edu"
+            required
+            autocomplete="email"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="register-password" class="form-label">Password</label>
+          <input 
+            type="password" 
+            id="register-password" 
+            name="password" 
+            class="form-control" 
+            placeholder="Choose a strong password"
+            required
+            autocomplete="new-password"
+            minlength="6"
+          >
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+      </form>
+      
+      <p class="card-text" style="text-align: center; margin-top: 1.5rem;">
+        Already have an account? <a href="/login.html" style="color: var(--primary-color); font-weight: 600;">Login here</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Campus Lost & Found. Help students find their lost items.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,747 @@
+{
+  "info": {
+    "_postman_id": "d27f6f76-b6e5-4db4-b6dc-e08d64811c60",
+    "name": "Campus Lost & Found API",
+    "description": "Sequential smoke and authorization tests for the Campus Lost & Found backend. Start the backend and select the included environment. Reporter and claimant accounts are generated with example.invalid emails at runtime. To exercise admin success, enter credentials for an existing admin account in the environment; the API does not expose admin registration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{reporterToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "reporterEmail",
+      "value": ""
+    },
+    {
+      "key": "reporterPassword",
+      "value": ""
+    },
+    {
+      "key": "reporterToken",
+      "value": ""
+    },
+    {
+      "key": "claimantEmail",
+      "value": ""
+    },
+    {
+      "key": "claimantPassword",
+      "value": ""
+    },
+    {
+      "key": "claimantToken",
+      "value": ""
+    },
+    {
+      "key": "itemIdReject",
+      "value": ""
+    },
+    {
+      "key": "itemIdApprove",
+      "value": ""
+    },
+    {
+      "key": "claimIdReject",
+      "value": ""
+    },
+    {
+      "key": "claimIdApprove",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('reports backend health', function () { pm.expect(body.success).to.eql(true); pm.expect(body.message).to.eql('Backend is running'); pm.expect(body.timestamp).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Register reporter",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now() + '.' + Math.random().toString(36).slice(2, 8);",
+              "pm.collectionVariables.set('reporterEmail', 'campus.postman.reporter.' + suffix + '@example.invalid');",
+              "pm.collectionVariables.set('reporterPassword', 'TestOnly-' + Math.random().toString(36).slice(2, 12) + '!');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('registers with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the documented user and token fields', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user).to.include({ name: 'Postman Reporter', role: 'user' }); pm.expect(body.user.email).to.eql(pm.collectionVariables.get('reporterEmail')); pm.expect(body.token).to.be.a('string').and.not.empty; });",
+              "if (body.success && body.token) pm.collectionVariables.set('reporterToken', body.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Reporter\",\"email\":\"{{reporterEmail}}\",\"password\":\"{{reporterPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login reporter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login succeeds with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns reporter identity and JWT', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.email).to.eql(pm.collectionVariables.get('reporterEmail')); pm.expect(body.token).to.be.a('string').and.not.empty; });",
+              "if (body.success && body.token) pm.collectionVariables.set('reporterToken', body.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{reporterEmail}}\",\"password\":\"{{reporterPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Get authenticated profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('profile succeeds with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the current user without a password', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.email).to.eql(pm.collectionVariables.get('reporterEmail')); pm.expect(body.user).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Profile without authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('missing token is rejected with HTTP 401', function () { pm.response.to.have.status(401); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the authentication error shape', function () { pm.expect(body.success).to.eql(false); pm.expect(body.message).to.eql('Not authorized to access this route'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Fetch all items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('item listing succeeds with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns items and pagination metadata', function () { pm.expect(body.items).to.be.an('array'); pm.expect(body.pagination).to.include.keys('currentPage', 'totalPages', 'totalItems', 'itemsPerPage'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/items?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Reject invalid item filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('invalid type is rejected with HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('returns the validation error field', function () { pm.expect(pm.response.json().error).to.include('Invalid type'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/items?type=invalid"
+      }
+    },
+    {
+      "name": "Register claimant",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now() + '.' + Math.random().toString(36).slice(2, 8);",
+              "pm.collectionVariables.set('claimantEmail', 'campus.postman.claimant.' + suffix + '@example.invalid');",
+              "pm.collectionVariables.set('claimantPassword', 'TestOnly-' + Math.random().toString(36).slice(2, 12) + '!');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('registers with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns a standard user and token', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.role).to.eql('user'); pm.expect(body.user.email).to.eql(pm.collectionVariables.get('claimantEmail')); pm.expect(body.token).to.be.a('string').and.not.empty; });",
+              "if (body.success && body.token) pm.collectionVariables.set('claimantToken', body.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Claimant\",\"email\":\"{{claimantEmail}}\",\"password\":\"{{claimantPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Create item for rejection flow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('item is created with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the created item document', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(body.title).to.eql('Postman API test item (rejection)'); pm.expect(body.status).to.eql('open'); });",
+              "if (body._id) pm.collectionVariables.set('itemIdReject', body._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Postman API test item (rejection)\",\"description\":\"Synthetic test record created by the Postman collection.\",\"category\":\"electronics\",\"type\":\"found\",\"location\":\"Postman test location\",\"date\":\"2026-01-15\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "Fetch individual item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('item details succeed with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns item details and reporter flag', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('itemIdReject')); pm.expect(body.title).to.eql('Postman API test item (rejection)'); pm.expect(body.isReporter).to.eql(true); pm.expect(body.reportedBy).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/{{itemIdReject}}"
+      }
+    },
+    {
+      "name": "Update item",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('owner update succeeds with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns the updated item document', function () { pm.expect(pm.response.json().description).to.eql('Updated by the Postman API test collection.'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\":\"Updated by the Postman API test collection.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/items/{{itemIdReject}}"
+      }
+    },
+    {
+      "name": "Claim without message (invalid input)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('empty claim message is rejected with HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('returns the claim validation error', function () { pm.expect(pm.response.json().error).to.eql('Claim message is required'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{claimantToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/claims/{{itemIdReject}}"
+      }
+    },
+    {
+      "name": "Submit claim for rejection flow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('claim is created with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns a pending claim with item and claimant references', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(String(body.item)).to.eql(pm.collectionVariables.get('itemIdReject')); pm.expect(body.status).to.eql('pending'); pm.expect(body.message).to.eql('I can identify this item.'); });",
+              "if (body._id) pm.collectionVariables.set('claimIdReject', body._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{claimantToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\":\"I can identify this item.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/claims/{{itemIdReject}}"
+      }
+    },
+    {
+      "name": "Reject claim",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('reporter rejects claim with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the rejected claim document', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('claimIdReject')); pm.expect(body.status).to.eql('rejected'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/claims/{{claimIdReject}}/reject"
+      }
+    },
+    {
+      "name": "Create item for approval flow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('item is created with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns a new open item', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(body.title).to.eql('Postman API test item (approval)'); pm.expect(body.status).to.eql('open'); });",
+              "if (body._id) pm.collectionVariables.set('itemIdApprove', body._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Postman API test item (approval)\",\"description\":\"Synthetic test record created by the Postman collection.\",\"category\":\"books\",\"type\":\"found\",\"location\":\"Postman approval test location\",\"date\":\"2026-01-15\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "Submit claim for approval flow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('claim is created with HTTP 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('returns a pending claim for the approval item', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(String(body.item)).to.eql(pm.collectionVariables.get('itemIdApprove')); pm.expect(body.status).to.eql('pending'); });",
+              "if (body._id) pm.collectionVariables.set('claimIdApprove', body._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{claimantToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\":\"I can provide identifying details for this item.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/claims/{{itemIdApprove}}"
+      }
+    },
+    {
+      "name": "Approve claim",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('reporter approves claim with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('returns the approved claim document', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('claimIdApprove')); pm.expect(body.status).to.eql('approved'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/claims/{{claimIdApprove}}/approve"
+      }
+    },
+    {
+      "name": "Admin stats without authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admin route rejects missing authentication with HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('returns the auth middleware error shape', function () { pm.expect(pm.response.json().success).to.eql(false); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/api/admin/stats"
+      }
+    },
+    {
+      "name": "Admin stats with standard user token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('standard user is forbidden with HTTP 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('returns the admin authorization error', function () { pm.expect(pm.response.json().message).to.eql('Admin access required'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/stats"
+      }
+    },
+    {
+      "name": "Login existing admin (optional)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const email = pm.environment.get('adminEmail');",
+              "const password = pm.environment.get('adminPassword');",
+              "if (!email || !password) { if (!pm.environment.get('adminToken')) pm.execution.skip(); } else { pm.environment.unset('adminToken'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admin credentials login successfully', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('login belongs to an admin account', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.role).to.eql('admin'); pm.expect(body.token).to.be.a('string').and.not.empty; });",
+              "if (body.success && body.user && body.user.role === 'admin' && body.token) pm.environment.set('adminToken', body.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Admin stats with admin token (optional)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get('adminToken')) pm.execution.skip();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admin access succeeds with HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('returns the documented stats object', function () { const stats = pm.response.json().stats; pm.expect(stats).to.include.keys('totalUsers', 'totalItems', 'lostItems', 'foundItems', 'openItems', 'claimedItems', 'resolvedItems', 'pendingClaims'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/admin/stats"
+      }
+    }
+  ]
+}

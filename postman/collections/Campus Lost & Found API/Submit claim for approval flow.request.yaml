@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/claims/{{itemIdApprove}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"message":"I can provide identifying details for this item."}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{claimantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('claim is created with HTTP 201', function () { pm.response.to.have.status(201); });
+      const body = pm.response.json();
+      pm.test('returns a pending claim for the approval item', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(String(body.item)).to.eql(pm.collectionVariables.get('itemIdApprove')); pm.expect(body.status).to.eql('pending'); });
+      if (body._id) pm.collectionVariables.set('claimIdApprove', body._id);
+    language: text/javascript
+order: 16000

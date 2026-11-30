@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/claims/{{claimIdApprove}}/approve"
+method: PATCH
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('reporter approves claim with HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('returns the approved claim document', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('claimIdApprove')); pm.expect(body.status).to.eql('approved'); });
+    language: text/javascript
+order: 17000

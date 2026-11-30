@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"{{reporterEmail}}","password":"{{reporterPassword}}"}'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('login succeeds with HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('returns reporter identity and JWT', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.email).to.eql(pm.collectionVariables.get('reporterEmail')); pm.expect(body.token).to.be.a('string').and.not.empty; });
+      if (body.success && body.token) pm.collectionVariables.set('reporterToken', body.token);
+    language: text/javascript
+order: 3000

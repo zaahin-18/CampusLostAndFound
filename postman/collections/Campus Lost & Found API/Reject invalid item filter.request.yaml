@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/items?type=invalid"
+method: GET
+queryParams:
+  type: invalid
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('invalid type is rejected with HTTP 400', function () { pm.response.to.have.status(400); });
+      pm.test('returns the validation error field', function () { pm.expect(pm.response.json().error).to.include('Invalid type'); });
+    language: text/javascript
+order: 7000

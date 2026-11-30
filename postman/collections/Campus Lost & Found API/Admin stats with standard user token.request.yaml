@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/admin/stats"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('standard user is forbidden with HTTP 403', function () { pm.response.to.have.status(403); });
+      pm.test('returns the admin authorization error', function () { pm.expect(pm.response.json().message).to.eql('Admin access required'); });
+    language: text/javascript
+order: 19000

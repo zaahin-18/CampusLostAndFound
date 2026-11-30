@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email":"{{adminEmail}}","password":"{{adminPassword}}"}'
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const email = pm.environment.get('adminEmail');
+      const password = pm.environment.get('adminPassword');
+      if (!email || !password) { if (!pm.environment.get('adminToken')) pm.execution.skip(); } else { pm.environment.unset('adminToken'); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('admin credentials login successfully', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('login belongs to an admin account', function () { pm.expect(body.success).to.eql(true); pm.expect(body.user.role).to.eql('admin'); pm.expect(body.token).to.be.a('string').and.not.empty; });
+      if (body.success && body.user && body.user.role === 'admin' && body.token) pm.environment.set('adminToken', body.token);
+    language: text/javascript
+order: 20000

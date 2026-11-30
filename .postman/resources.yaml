@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: e1d9b6a2-e114-4adc-868c-e9086e413d73
+
+cloudResources:
+  collections:
+    ../postman/collections/Campus Lost & Found API: 8fa0eafb-c7fb-41fe-9071-b7d06b2965dc
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

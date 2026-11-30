@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/items?page=1&limit=10"
+method: GET
+queryParams:
+  page: "1"
+  limit: "10"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('item listing succeeds with HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('returns items and pagination metadata', function () { pm.expect(body.items).to.be.an('array'); pm.expect(body.pagination).to.include.keys('currentPage', 'totalPages', 'totalItems', 'itemsPerPage'); });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('returns HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('reports backend health', function () { pm.expect(body.success).to.eql(true); pm.expect(body.message).to.eql('Backend is running'); pm.expect(body.timestamp).to.be.a('string'); });
+    language: text/javascript
+order: 1000

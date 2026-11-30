@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/items/{{itemIdReject}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"description":"Updated by the Postman API test collection."}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('owner update succeeds with HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('returns the updated item document', function () { pm.expect(pm.response.json().description).to.eql('Updated by the Postman API test collection.'); });
+    language: text/javascript
+order: 11000

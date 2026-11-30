@@ -1,0 +1,10 @@
+name: Campus Lost & Found API - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:5000'
+  - key: adminEmail
+    value: ''
+  - key: adminPassword
+    value: ''
+  - key: adminToken
+    value: ''

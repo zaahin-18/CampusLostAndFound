@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details - Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-brand">🎓 Campus Lost &amp; Found</a>
+      <ul class="navbar-nav" id="navbar-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/report.html">Report Item</a></li>
+        <li id="claims-link" hidden><a href="/claims.html">My Claims</a></li>
+        <li id="my-reports-link" hidden><a href="/my-reports.html">My Reports</a></li>
+        <li id="login-link"><a href="/login.html" class="btn-login">Login</a></li>
+        <li id="register-link"><a href="/register.html" class="btn-login">Register</a></li>
+        <li id="logout-link"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <div id="item-message" aria-live="polite"></div>
+
+    <article id="item-details" class="card" aria-busy="true">
+      <div class="loading-container" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="card-text">Loading item details...</p>
+      </div>
+    </article>
+
+    <section id="claim-section" class="card" hidden>
+      <h2 class="card-title">Submit a Claim</h2>
+      <p id="claim-guidance" class="card-text" style="margin-bottom: 1rem;">
+        Explain how you found the item.
+      </p>
+      <form id="claim-form">
+        <div class="form-group">
+          <label for="claim-message" class="form-label">Claim message</label>
+          <textarea
+            id="claim-message"
+            name="message"
+            class="form-control"
+            rows="4"
+            maxlength="500"
+            required
+          ></textarea>
+        </div>
+        <button type="submit" id="claim-submit" class="btn btn-primary">Submit Claim</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Campus Lost &amp; Found. Help students find their lost items.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/item.js"></script>
+</body>
+
+</html>

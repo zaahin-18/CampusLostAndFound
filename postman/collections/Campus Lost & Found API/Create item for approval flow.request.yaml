@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/items"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"title":"Postman API test item (approval)","description":"Synthetic test record created by the Postman collection.","category":"books","type":"found","location":"Postman approval test location","date":"2026-01-15"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('item is created with HTTP 201', function () { pm.response.to.have.status(201); });
+      const body = pm.response.json();
+      pm.test('returns a new open item', function () { pm.expect(body._id).to.be.a('string').and.not.empty; pm.expect(body.title).to.eql('Postman API test item (approval)'); pm.expect(body.status).to.eql('open'); });
+      if (body._id) pm.collectionVariables.set('itemIdApprove', body._id);
+    language: text/javascript
+order: 15000

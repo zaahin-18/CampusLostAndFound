@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/admin/stats"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: beforeRequest
+    code: if (!pm.environment.get('adminToken')) pm.execution.skip();
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('admin access succeeds with HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('returns the documented stats object', function () { const stats = pm.response.json().stats; pm.expect(stats).to.include.keys('totalUsers', 'totalItems', 'lostItems', 'foundItems', 'openItems', 'claimedItems', 'resolvedItems', 'pendingClaims'); });
+    language: text/javascript
+order: 21000

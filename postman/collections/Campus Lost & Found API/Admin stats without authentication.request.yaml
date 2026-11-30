@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/admin/stats"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('admin route rejects missing authentication with HTTP 401', function () { pm.response.to.have.status(401); });
+      pm.test('returns the auth middleware error shape', function () { pm.expect(pm.response.json().success).to.eql(false); });
+    language: text/javascript
+order: 18000

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/claims/{{itemIdReject}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"message":""}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{claimantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('empty claim message is rejected with HTTP 400', function () { pm.response.to.have.status(400); });
+      pm.test('returns the claim validation error', function () { pm.expect(pm.response.json().error).to.eql('Claim message is required'); });
+    language: text/javascript
+order: 12000

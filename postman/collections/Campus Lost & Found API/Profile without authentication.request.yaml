@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('missing token is rejected with HTTP 401', function () { pm.response.to.have.status(401); });
+      const body = pm.response.json();
+      pm.test('returns the authentication error shape', function () { pm.expect(body.success).to.eql(false); pm.expect(body.message).to.eql('Not authorized to access this route'); });
+    language: text/javascript
+order: 5000

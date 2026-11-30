@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/items/{{itemIdReject}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('item details succeed with HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('returns item details and reporter flag', function () { pm.expect(body._id).to.eql(pm.collectionVariables.get('itemIdReject')); pm.expect(body.title).to.eql('Postman API test item (rejection)'); pm.expect(body.isReporter).to.eql(true); pm.expect(body.reportedBy).to.be.a('string'); });
+    language: text/javascript
+order: 10000

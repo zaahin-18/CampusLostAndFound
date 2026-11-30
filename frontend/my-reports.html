@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports - Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-brand">🎓 Campus Lost &amp; Found</a>
+      <ul class="navbar-nav" id="navbar-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/report.html">Report Item</a></li>
+        <li id="claims-link" hidden><a href="/claims.html">My Claims</a></li>
+        <li id="my-reports-link" hidden><a href="/my-reports.html">My Reports</a></li>
+        <li id="login-link"><a href="/login.html" class="btn-login">Login</a></li>
+        <li id="register-link"><a href="/register.html" class="btn-login">Register</a></li>
+        <li id="logout-link"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-container my-reports-page">
+    <div id="reports-message" role="status" aria-live="polite"></div>
+    <section class="card" aria-labelledby="my-reports-heading">
+      <h1 id="my-reports-heading" class="card-title">My Reports</h1>
+      <div id="reports-list" class="my-reports-list" aria-busy="true">
+        <p class="card-text">Loading your reports...</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="edit-modal" class="modal" aria-hidden="true">
+    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-report-heading">
+      <div class="modal-header">
+        <h2 id="edit-report-heading" class="modal-title">Edit Report</h2>
+        <button type="button" id="close-edit" class="modal-close" aria-label="Close edit form">&times;</button>
+      </div>
+      <form id="edit-report-form">
+        <div class="form-group">
+          <label for="edit-title" class="form-label">Item title</label>
+          <input type="text" id="edit-title" name="title" class="form-control" maxlength="100" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-description" class="form-label">Description</label>
+          <textarea id="edit-description" name="description" class="form-control" maxlength="1000" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-type" class="form-label">Report type</label>
+          <select id="edit-type" name="type" class="form-control" required>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="edit-category" class="form-label">Category</label>
+          <select id="edit-category" name="category" class="form-control" required>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="documents">Documents</option>
+            <option value="books">Books</option>
+            <option value="keys">Keys</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="edit-location" class="form-label">Location</label>
+          <input type="text" id="edit-location" name="location" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-date" class="form-label">Date lost or found</label>
+          <input type="date" id="edit-date" name="date" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-image" class="form-label">Image URL (optional)</label>
+          <input type="url" id="edit-image" name="image" class="form-control">
+        </div>
+        <div class="my-report-actions">
+          <button type="submit" id="save-edit" class="btn btn-primary">Save Changes</button>
+          <button type="button" id="cancel-edit" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 Campus Lost &amp; Found. Help students find their lost items.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/my-reports.js"></script>
+</body>
+
+</html>
